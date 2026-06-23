@@ -1,0 +1,99 @@
+============================================================
+ Mini-Pascal Compiler - Build & Test
+============================================================
+
+--- 1. Verificando ambiente ---
+=== gcc -v ===
+gcc version 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 
+=== flex --version ===
+flex 2.6.4
+=== bison --version ===
+bison (GNU Bison) 3.8.2
+=== nasm -v ===
+NASM version 2.16.01
+=== clang --version ===
+/bin/sh: 1: clang: not found
+=== llvm-config --version ===
+/bin/sh: 1: llvm-config: not found
+llvm-config nao instalado (nao utilizado neste projeto, backend e NASM)
+
+--- 2. Compilando o compilador (bin/mpc) ---
+gcc -Wall -Wno-unused-function -g -Isrc -c src/ast.c -o build/ast.o
+gcc -Wall -Wno-unused-function -g -Isrc -c src/symtab.c -o build/symtab.o
+gcc -Wall -Wno-unused-function -g -Isrc -c src/semantic.c -o build/semantic.o
+gcc -Wall -Wno-unused-function -g -Isrc -c src/codegen.c -o build/codegen.o
+gcc -Wall -Wno-unused-function -g -Isrc -Ibuild -c src/main.c -o build/main.o
+bison -d -v -o build/parser.tab.c src/parser.y
+flex -o build/lex.yy.c src/lexer.l
+gcc -Wall -Wno-unused-function -g -Isrc -Ibuild -c build/lex.yy.c -o build/lex.o
+gcc -Wall -Wno-unused-function -g -Isrc -Ibuild -c build/parser.tab.c -o build/parser.o
+gcc build/ast.o build/symtab.o build/semantic.o build/codegen.o build/main.o build/lex.o build/parser.o -o bin/mpc -lfl
+
+--- 3. Compilando os programas de teste ---
+=== Compilando factor.pas ===
+[mpc] Analise lexica e sintatica de 'tests/factor.pas'...
+[mpc] Analise semantica...
+[mpc] Geracao de codigo assembly x86-64 -> 'tests/factor.asm'...
+[mpc] Compilacao concluida com sucesso.
+-> tests/factor gerado com sucesso
+=== Compilando isprime.pas ===
+[mpc] Analise lexica e sintatica de 'tests/isprime.pas'...
+[mpc] Analise semantica...
+[mpc] Geracao de codigo assembly x86-64 -> 'tests/isprime.asm'...
+[mpc] Compilacao concluida com sucesso.
+-> tests/isprime gerado com sucesso
+=== Compilando fibonacci.pas ===
+[mpc] Analise lexica e sintatica de 'tests/fibonacci.pas'...
+[mpc] Analise semantica...
+[mpc] Geracao de codigo assembly x86-64 -> 'tests/fibonacci.asm'...
+[mpc] Compilacao concluida com sucesso.
+-> tests/fibonacci gerado com sucesso
+=== Compilando pidigits.pas ===
+[mpc] Analise lexica e sintatica de 'tests/pidigits.pas'...
+[mpc] Analise semantica...
+[mpc] Geracao de codigo assembly x86-64 -> 'tests/pidigits.asm'...
+[mpc] Compilacao concluida com sucesso.
+-> tests/pidigits gerado com sucesso
+=== Compilando smoke_test.pas ===
+[mpc] Analise lexica e sintatica de 'tests/smoke_test.pas'...
+[mpc] Analise semantica...
+[mpc] Geracao de codigo assembly x86-64 -> 'tests/smoke_test.asm'...
+[mpc] Compilacao concluida com sucesso.
+-> tests/smoke_test gerado com sucesso
+=== Compilando recursion_test.pas ===
+[mpc] Analise lexica e sintatica de 'tests/recursion_test.pas'...
+[mpc] Analise semantica...
+[mpc] Geracao de codigo assembly x86-64 -> 'tests/recursion_test.asm'...
+[mpc] Compilacao concluida com sucesso.
+-> tests/recursion_test gerado com sucesso
+
+--- 4. Executando os programas de teste ---
+
+== factor ==
+[OK] factor 84 -> '2 2 3 7'
+[OK] factor 100 -> '2 2 5 5'
+[OK] factor 17 (primo) -> '17'
+
+== isprime ==
+[OK] isprime 17 -> 'true'
+[OK] isprime 18 -> 'false'
+[OK] isprime 97 -> 'true'
+[OK] isprime 1 -> 'false'
+
+== fibonacci ==
+[OK] fibonacci 0 -> '0'
+[OK] fibonacci 1 -> '1'
+[OK] fibonacci 10 -> '55'
+[OK] fibonacci 20 -> '6765'
+
+== pidigits ==
+[OK] pidigits 5 -> '3.14159'
+[OK] pidigits 10 -> '3.1415926535'
+
+== recursion_test (funcao recursiva: fatorial) ==
+[OK] fat(5) -> '120'
+[OK] fat(6) -> '720'
+
+============================================================
+ Testes concluidos.
+============================================================
